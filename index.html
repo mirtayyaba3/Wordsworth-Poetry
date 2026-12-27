@@ -34,7 +34,6 @@ button.main{border-color:var(--accent);color:var(--accent);font-weight:bold}
 <div><select id="voice" aria-label="Voice"></select>
 <select id="rate" aria-label="Speed"><option value="0.7">Slow</option><option value="0.9" selected>Normal</option><option value="1.1">Fast</option></select></div>
 <button class="main" id="play">▶ Play</button><button id="stop">↻ Jumble again</button>
-<div><label style="font-size:.9rem">Human recording (MP3): <input type="file" id="rec" accept="audio/*" style="max-width:100%"></label></div>
 <div id="stage"></div>
 </main>
 <script>
@@ -78,8 +77,6 @@ And I could wish my days to be
 Bound each to each by natural piety.`};
 const $=id=>document.getElementById(id), stage=$('stage'), synth=window.speechSynthesis;
 let stanzas=[], run=0;
-const audio=new Audio();
-$('rec').onchange=e=>{const f=e.target.files[0];reset();if(f)audio.src=URL.createObjectURL(f)};
 for(const t in poems)$('poem').add(new Option(t,t));
 
 function show(i){
@@ -102,21 +99,17 @@ function show(i){
   });
 }
 function reset(){
-  run++;if(synth)synth.cancel();audio.pause();
+  run++;if(synth)synth.cancel();
   stanzas=poems[$('poem').value].split('\n\n');
   show(0);$('play').textContent='▶ Play';
 }
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 function say(text){
-  if(audio.src&&audio.duration){
-    const total=poems[$('poem').value].split(/\s+/).length;
-    return wait(audio.duration*1000*text.split(' ').length/total);
-  }
   return new Promise(res=>{
     const rate=+$('rate').value, est=text.split(' ').length*420/rate;
     if(!synth){setTimeout(res,est);return}
     const u=new SpeechSynthesisUtterance(text);
-    u.rate=rate;u.pitch=1;u.lang='en-GB';
+    u.rate=rate;u.lang='en-GB';
     const v=synth.getVoices().find(v=>v.name===$('voice').value);
     if(v){u.voice=v;u.lang=v.lang}
     const t=setTimeout(res,est*2+1500);
@@ -126,11 +119,9 @@ function say(text){
 }
 async function play(){
   reset();const me=run;$('play').textContent='♪ Playing…';
-  const rec=audio.src&&audio.duration;
-  if(rec){audio.currentTime=0;audio.play()}
   for(let i=0;i<stanzas.length;i++){
     if(i)show(i);
-    await wait(rec?0:900);if(me!==run)return;
+    await wait(900);if(me!==run)return;
     for(const line of stage.querySelectorAll('.ln')){
       line.classList.add('on');
       for(const [n,w] of [...line.querySelectorAll('.w')].entries()){
@@ -139,15 +130,14 @@ async function play(){
       await say(line.textContent.trim());if(me!==run)return;
       line.classList.replace('on','done');
     }
-    await wait(rec?0:1400);if(me!==run)return;
+    await wait(1400);if(me!==run)return;
   }
   $('play').textContent='▶ Play again';
 }
 function voices(){
   const sel=$('voice'),keep=sel.value;sel.length=0;
-  const score=v=>(/natural|neural|premium|enhanced/i.test(v.name)?4:0)+(/google|daniel|serena|siri/i.test(v.name)?2:0)+(v.lang==='en-GB'?1:0);
-  if(synth)synth.getVoices().filter(v=>v.lang.startsWith('en')).sort((a,b)=>score(b)-score(a)).forEach(v=>sel.add(new Option(v.name,v.name)));
-  if(!sel.length)sel.add(new Option('Default voice',''));
+  sel.add(new Option('Default voice',''));
+  if(synth)synth.getVoices().filter(v=>v.lang.startsWith('en')).forEach(v=>sel.add(new Option(v.name,v.name)));
   sel.value=keep;if(sel.selectedIndex<0)sel.selectedIndex=0;
 }
 voices();if(synth)synth.onvoiceschanged=voices;
