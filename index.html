@@ -29,7 +29,9 @@ button.main{border-color:var(--accent);color:var(--accent);font-weight:bold}
 <main>
 <h1>William Wordsworth</h1>
 <div>1770–1850</div>
-<label id="pic">Tap to add his portrait<input type="file" id="file" accept="image/*" hidden></label>
+<label id="pic"><div id="pic">
+  <img src="https://upload.wikimedia.org/wikipedia/commons/8/8c/Wordsworth_on_Helvellyn_by_Benjamin_Robert_Haydon.jpg" alt="William Wordsworth">
+</div><input type="file" id="file" accept="image/*" hidden></label>
 <div><select id="poem" aria-label="Poem"></select></div>
 <div><select id="voice" aria-label="Voice"></select>
 <select id="rate" aria-label="Speed"><option value="0.7">Slow</option><option value="0.9" selected>Normal</option><option value="1.1">Fast</option></select></div>
