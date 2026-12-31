@@ -69,12 +69,10 @@ button.main{border-color:var(--accent);color:var(--accent);font-weight:bold}
 </select>
 </div>
 <button class="main" id="play">▶ Play</button>
-<button id="readPoem">🔊 Read Full Poem</button>
 <button id="shuffle">🔀 Shuffle Words</button>
 <button id="quizBtn">🎮 Quiz</button>
 <div id="score"></div>
 <div id="bar"><div id="fill"></div></div>
-
 <div id="stage">
 <img id="bg" alt=""><img id="bg2" alt="">
 <div id="shade"></div><div id="words"></div><div id="line"></div>
@@ -85,7 +83,6 @@ button.main{border-color:var(--accent);color:var(--accent);font-weight:bold}
 <span id="dots"></span>
 <button id="next" aria-label="Next">→</button>
 </div>
-
 <section id="quiz">
 <button id="quizClose" aria-label="Close">✕</button>
 <h2>🎮 Quiz</h2>
@@ -94,7 +91,6 @@ button.main{border-color:var(--accent);color:var(--accent);font-weight:bold}
 <p id="quizMsg"></p>
 <button id="quizNext">Next Question →</button>
 </section>
-
 <section id="card" aria-live="polite">
 <button id="close" aria-label="Close">✕</button>
 <img id="cImg" alt="">
@@ -105,14 +101,12 @@ button.main{border-color:var(--accent);color:var(--accent);font-weight:bold}
 <button id="speakWord">🔊</button>
 <button id="like">❤️ Like</button>
 </section>
-
 <section id="fullPoem">
 <h2 id="poemTitle"></h2>
 <div class="by">by William Wordsworth</div>
 <div id="poemText"></div>
 </section>
 </main>
-
 <script>
 const U=id=>"https://images.unsplash.com/"+id+"?auto=format&fit=crop&w=1400&q=80";
 const FULL_POEMS={
@@ -211,8 +205,7 @@ for(const t in POEMS)$('poem').add(new Option(t,t));
 const data=()=>POEMS[$('poem').value];
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 function updateScore(){
-  $('score').textContent='⭐ Score: '+score+'   ❤️ Likes: '+likes.size+
-    '   Words explored: '+visited.size+'/'+data().length;
+  $('score').textContent='⭐ Score: '+score+'   ❤️ Likes: '+likes.size+'   Words explored: '+visited.size+'/'+data().length;
   $('fill').style.width=(visited.size/data().length*100)+'%';
 }
 function showFullPoem(){
@@ -348,7 +341,6 @@ $('play').onclick=()=>{
   if(playing){playing=false;run++;if(synth)synth.cancel();$('play').textContent='▶ Play';return}
   playing=true;paused=false;$('play').textContent='⏸ Pause';story();
 };
-$('readPoem').onclick=()=>say($('poem').value+'. '+FULL_POEMS[$('poem').value]);
 $('shuffle').onclick=()=>{scatter();showScene(current)};
 $('quizBtn').onclick=()=>{$('quiz').style.display='block';newQuiz();$('quiz').scrollIntoView({behavior:'smooth'})};
 $('quizNext').onclick=newQuiz;
