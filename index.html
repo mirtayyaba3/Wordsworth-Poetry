@@ -3,45 +3,104 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Wordsworth in Motion</title>
-<meta name="claude:search" content="An animated reader for William Wordsworth’s poems. Jumbled words move into lines while a device voice reads them aloud, like a lyric video. You can choose the poem, voice and speed, and add a portrait.">
+<title>Wordsworth Poetry</title>
 <style>
-:root{box-sizing:border-box;--bg:#f6f1e3;--card:#fffdf6;--ink:#26301f;--accent:#8a6a00;--line:#d9cfae;color-scheme:light;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#141a12;--card:#1e261b;--ink:#eee8d5;--accent:#f0c94d;--line:#3b4634;color-scheme:dark}}
-:root[data-theme=dark]{--bg:#141a12;--card:#1e261b;--ink:#eee8d5;--accent:#f0c94d;--line:#3b4634;color-scheme:dark}
+:root{--bg:#f6f1e3;--card:#fffdf6;--ink:#26301f;--muted:#6b725f;--accent:#8a6a00;--line:#d9cfae;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#141a12;--card:#1e261b;--ink:#eee8d5;--muted:#b8bda9;--accent:#f0c94d;--line:#3b4634;color-scheme:dark}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:Georgia,serif}
-main{max-width:640px;margin:auto;padding:16px;text-align:center}
-h1{margin:8px 0;font-size:1.6rem}
-#pic{width:120px;height:150px;margin:8px auto;border:3px double var(--accent);border-radius:50%;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;font-size:.8rem;padding:8px}
+main{max-width:680px;margin:auto;padding:16px;text-align:center}
+h1{margin:8px 0 2px;font-size:1.7rem}
+.sub{color:var(--muted);font-style:italic}
+#pic{width:118px;height:148px;margin:12px auto 6px;border:3px double var(--accent);border-radius:50%;overflow:hidden;cursor:pointer;display:block}
 #pic img{width:100%;height:100%;object-fit:cover}
-#pic.has{padding:0}
-select,button{font:inherit;font-size:.95rem;padding:8px 12px;margin:4px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);max-width:100%}
+select,button{font:inherit;font-size:.95rem;padding:8px 12px;margin:4px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 button.main{border-color:var(--accent);color:var(--accent);font-weight:bold}
-#stage{position:relative;overflow:hidden;background:var(--card);border:1px solid var(--line);border-radius:14px;min-height:430px;margin-top:10px;padding:24px 8px;display:flex;flex-direction:column;justify-content:center}
-.ln{margin:8px 0;font-size:clamp(.95rem,4.3vw,1.3rem);line-height:1.5}
-.w{display:inline-block;margin:0 .14em;opacity:.55;transition:transform 1s cubic-bezier(.2,.8,.2,1),opacity .6s,color .4s}
-.on .w{opacity:1;color:var(--accent)}
-.done .w{opacity:1}
+#stage{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:14px;min-height:480px;margin-top:12px;box-shadow:0 12px 34px #0002;background:#2c4a3a}
+#bg,#bg2{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity 1.2s}
+#bg2{opacity:0}
+#shade{position:absolute;inset:0;background:linear-gradient(#0006,#0000 45%,#000c);pointer-events:none;z-index:1}
+.word{position:absolute;z-index:2;background:#0003;border:0;border-radius:20px;padding:3px 9px;color:#ffffffde;cursor:pointer;transform:translate(-50%,-50%);white-space:nowrap;font:italic 600 clamp(.85rem,3.2vw,1.3rem) Georgia;text-shadow:0 2px 18px #000;animation:drift 5s ease-in-out infinite alternate;transition:color .3s,opacity .3s}
+.word:hover,.word:focus{color:#ffe98a;outline:none}
+.word.active{color:#ffe98a;font-size:clamp(1.05rem,4vw,1.6rem)}
+.word.visited{opacity:.45}
+@keyframes drift{from{margin-top:0}to{margin-top:-10px}}
+#line{position:absolute;z-index:3;left:14px;right:14px;bottom:16px;text-align:center;color:#fff;font-style:italic;font-size:clamp(1rem,4vw,1.3rem);line-height:1.6;text-shadow:0 2px 16px #000;pointer-events:none;transition:opacity .8s;white-space:pre-line}
+#caption{margin-top:10px;font-style:italic;color:var(--muted);min-height:24px}
+#caption b{color:var(--accent);font-style:normal}
+#card{display:none;margin-top:12px;background:var(--card);border:2px solid var(--accent);border-radius:14px;padding:16px;text-align:left}
+#card img{width:100%;height:230px;object-fit:cover;border-radius:12px;background:#2c4a3a}
+#card h2{margin:10px 0 2px;color:var(--accent)}
+#meaning{font-style:italic;color:var(--muted)}
+#memory{line-height:1.7;white-space:pre-line;margin:10px 0}
+.label{font-weight:bold;color:var(--accent)}
+#close{float:right}
+.dot{width:13px;height:13px;padding:0;border-radius:50%}
+.dot.active{background:var(--accent)}
+.dot.visited{opacity:.45}
+#fullPoem{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 16px;cursor:pointer}
+#fullPoem h2{margin:0 0 4px;color:var(--accent)}
+#fullPoem .by{color:var(--muted);font-style:italic;margin-bottom:14px}
+#poemText{white-space:pre-line;line-height:1.9;font-size:1.05rem}
+.tap{color:var(--muted);font-style:italic;font-size:.9rem;margin-top:12px}
+#summary{display:none;margin-top:16px;text-align:left;line-height:1.8;border-top:1px solid var(--line);padding-top:14px}
+#summary h3{color:var(--accent);margin:12px 0 4px}
 </style>
 </head>
 <body>
 <main>
-<h1>William Wordsworth</h1>
-<div>1770–1850</div>
-<label id="pic"><div id="pic">
-  <img src="https://upload.wikimedia.org/wikipedia/commons/8/8c/Wordsworth_on_Helvellyn_by_Benjamin_Robert_Haydon.jpg" alt="William Wordsworth">
-</div><input type="file" id="file" accept="image/*" hidden></label>
+<h1>Wordsworth Poetry</h1>
+<div class="sub">William Wordsworth, 1770–1850</div>
+<label id="pic">
+<img src="https://upload.wikimedia.org/wikipedia/commons/8/8c/Wordsworth_on_Helvellyn_by_Benjamin_Robert_Haydon.jpg" alt="William Wordsworth">
+<input type="file" id="file" accept="image/*" hidden>
+</label>
 <div><select id="poem" aria-label="Poem"></select></div>
-<div><select id="voice" aria-label="Voice"></select>
-<select id="rate" aria-label="Speed"><option value="0.7">Slow</option><option value="0.9" selected>Normal</option><option value="1.1">Fast</option></select></div>
-<button class="main" id="play">▶ Play</button><button id="stop">↻ Jumble again</button>
-<div id="stage"></div>
+<div>
+<select id="voice" aria-label="Voice"></select>
+<select id="rate" aria-label="Speed">
+<option value="0.7">Slow</option><option value="0.9" selected>Normal</option><option value="1.1">Fast</option>
+</select>
+</div>
+<button class="main" id="play">▶ Play</button>
+<button id="readPoem">🔊 Read Full Poem</button>
+
+<div id="stage">
+<img id="bg" alt=""><img id="bg2" alt="">
+<div id="shade"></div><div id="words"></div><div id="line"></div>
+</div>
+<div id="caption"></div>
+<div>
+<button id="prev" aria-label="Previous">←</button>
+<span id="dots"></span>
+<button id="next" aria-label="Next">→</button>
+</div>
+
+<section id="card" aria-live="polite">
+<button id="close" aria-label="Close">✕</button>
+<img id="cImg" alt="">
+<h2 id="cWord"></h2>
+<div id="meaning"></div>
+<div id="memory"></div>
+<p><span class="label">Theme:</span> <span id="theme"></span></p>
+<button id="speakWord">🔊</button>
+</section>
+
+<section id="fullPoem">
+<h2 id="poemTitle"></h2>
+<div class="by">by William Wordsworth</div>
+<div id="poemText"></div>
+<div class="tap">👆 Tap the poem for Summary &amp; Analysis</div>
+<div id="summary"></div>
+</section>
 </main>
+
 <script>
-const poems={
-"I Wandered Lonely as a Cloud":`I wandered lonely as a cloud
-That floats on high o’er vales and hills,
+const U=id=>"https://images.unsplash.com/"+id+"?auto=format&fit=crop&w=1400&q=80";
+const FULL_POEMS={
+"I Wandered Lonely as a Cloud":
+`I wandered lonely as a cloud
+That floats on high o'er vales and hills,
 When all at once I saw a crowd,
 A host, of golden daffodils;
 Beside the lake, beneath the trees,
@@ -67,74 +126,154 @@ They flash upon that inward eye
 Which is the bliss of solitude;
 And then my heart with pleasure fills,
 And dances with the daffodils.`,
-"My Heart Leaps Up":`My heart leaps up when I behold
+"My Heart Leaps Up":
+`My heart leaps up when I behold
 A rainbow in the sky:
 So was it when my life began;
 So is it now I am a man;
 So be it when I shall grow old,
 Or let me die!
-
 The Child is father of the Man;
 And I could wish my days to be
-Bound each to each by natural piety.`};
-const $=id=>document.getElementById(id), stage=$('stage'), synth=window.speechSynthesis;
-let stanzas=[], run=0;
-for(const t in poems)$('poem').add(new Option(t,t));
-
-function show(i){
-  stage.innerHTML='';
-  stanzas[i].split('\n').forEach(text=>{
-    const d=document.createElement('div');d.className='ln';
-    text.split(' ').forEach(word=>{
-      const s=document.createElement('span');s.className='w';s.textContent=word;
-      d.append(s,' ');
-    });
-    stage.append(d);
+Bound each to each by natural piety.`
+};
+const SUMMARY={
+"I Wandered Lonely as a Cloud":
+`<h3>Summary</h3>
+The poet was wandering alone like a cloud when he suddenly saw a huge crowd of golden daffodils beside a lake, under the trees, dancing in the breeze. There were ten thousand of them, stretching like stars in the Milky Way. The waves of the lake also danced, but the daffodils danced even more happily. The poet kept gazing, not knowing what wealth this scene had given him. Later, when he lies alone on his couch in a vacant or pensive mood, the daffodils flash upon his inward eye, which is the bliss of solitude, and his heart fills with pleasure and dances with the daffodils.
+<h3>Analysis</h3>
+<b>Theme:</b> Nature, joy, memory and solitude. Nature gives a happiness that stays in memory forever.<br>
+<b>Imagery:</b> Golden daffodils, stars, milky way, sparkling waves. The flowers are shown dancing like human beings, this is personification.<br>
+<b>Simile:</b> "lonely as a cloud", "continuous as the stars".<br>
+<b>Wealth:</b> Not money. The real wealth is the memory of nature.<br>
+<b>Inward Eye:</b> Imagination. In solitude, memory brings the scene back and fills the heart with pleasure.`,
+"My Heart Leaps Up":
+`<h3>Summary</h3>
+The poet's heart leaps up with joy when he sees a rainbow in the sky. It was the same when his life began as a child, it is the same now when he is a man, and he wishes it to remain the same when he grows old, otherwise he would rather die. The Child is father of the Man, and he wishes all his days to be bound each to each by natural piety.
+<h3>Analysis</h3>
+<b>Theme:</b> Childhood, nature and continuity of joy through life.<br>
+<b>Rainbow:</b> Symbol of hope, wonder and childhood innocence.<br>
+<b>The Child is father of the Man:</b> A paradox. The child we were shapes the man we become.<br>
+<b>Natural Piety:</b> Reverence and love for nature, binding childhood, manhood and old age together.`
+};
+const POEMS={
+"I Wandered Lonely as a Cloud":[
+{word:"Cloud",meaning:"Lonely, floating above vales and hills",theme:"Loneliness · Nature",memory:"I wandered lonely as a cloud\nThat floats on high o'er vales and hills,",img:U("photo-1470071459604-3b5ec3a7fe05")},
+{word:"Crowd",meaning:"A large group, here of daffodils",theme:"Surprise · Abundance",memory:"When all at once I saw a crowd,\nA host, of golden daffodils;",img:U("photo-1490750967868-88aa4486c946")},
+{word:"Daffodils",meaning:"Golden spring flowers",theme:"Nature · Joy · Memory",memory:"A host, of golden daffodils;\nBeside the lake, beneath the trees,",img:"https://i.pinimg.com/originals/44/a4/a8/44a4a832be3014181aea973a731e4b1f.jpg"},
+{word:"Lake",meaning:"Still water beside the flowers",theme:"Nature · Peace",memory:"Beside the lake, beneath the trees,",img:U("photo-1439066615861-d1af74d74000")},
+{word:"Trees",meaning:"Shade above the daffodils",theme:"Nature · Shelter",memory:"Beside the lake, beneath the trees,\nFluttering and dancing in the breeze.",img:U("photo-1441974231531-c6227db76b6e")},
+{word:"Breeze",meaning:"A gentle wind making them dance",theme:"Nature · Freedom · Dance",memory:"Fluttering and dancing in the breeze.",img:U("photo-1500382017468-9049fed747ef")},
+{word:"Stars",meaning:"Endless lights in the sky",theme:"Infinity · Continuity",memory:"Continuous as the stars that shine\nAnd twinkle on the milky way,",img:U("photo-1519681393784-d120267933ba")},
+{word:"Waves",meaning:"Dancing water of the lake",theme:"Nature · Glee",memory:"The waves beside them danced; but they\nOut-did the sparkling waves in glee:",img:U("photo-1505118380757-91f5f5632de0")},
+{word:"Poet",meaning:"Wordsworth himself, made gay by nature",theme:"Poet · Joy",memory:"A poet could not but be gay,\nIn such a jocund company:",img:U("photo-1455390582262-044cdead277a")},
+{word:"Wealth",meaning:"The memory he did not know he had gained",theme:"Memory as Wealth",memory:"I gazed—and gazed—but little thought\nWhat wealth the show to me had brought:",img:"https://www.therowleyestates.com/wp-content/uploads/2026/02/Daffodils-Lake-District-768x474.jpg"},
+{word:"Couch",meaning:"Where he lies alone, remembering",theme:"Solitude · Memory",memory:"For oft, when on my couch I lie\nIn vacant or in pensive mood,",img:U("photo-1493663284031-b7e3aefcae8e")},
+{word:"Solitude",meaning:"Alone, remembering with bliss",theme:"Solitude · Peace · Inward Eye",memory:"They flash upon that inward eye\nWhich is the bliss of solitude;",img:"https://static.vecteezy.com/system/resources/previews/068/946/675/non_2x/man-standing-in-dark-room-with-light-coming-from-the-end-free-photo.jpeg"},
+{word:"Heart",meaning:"Filled with pleasure, dancing",theme:"Emotion · Joy",memory:"And then my heart with pleasure fills,\nAnd dances with the daffodils.",img:"https://i.pinimg.com/originals/44/a4/a8/44a4a832be3014181aea973a731e4b1f.jpg"}
+],
+"My Heart Leaps Up":[
+{word:"Heart",meaning:"The centre of feeling, leaping with joy",theme:"Childhood Joy · Emotion",memory:"My heart leaps up when I behold",img:U("photo-1472162072942-cd5147eb3902")},
+{word:"Rainbow",meaning:"Colours in the sky after rain",theme:"Childhood · Hope · Nature",memory:"A rainbow in the sky:",img:U("photo-1508615070457-7baeba4003ab")},
+{word:"Sky",meaning:"The wide heaven above",theme:"Nature · Wonder",memory:"A rainbow in the sky:",img:U("photo-1419242902214-272b3f66ee7a")},
+{word:"Life",meaning:"His life from beginning to old age",theme:"Life · Continuity",memory:"So was it when my life began;\nSo is it now I am a man;",img:U("photo-1470252649378-9c29740c9fa8")},
+{word:"Man",meaning:"The grown human being",theme:"Growing Up",memory:"So is it now I am a man;",img:U("photo-1507003211169-0a1dd7228f2d")},
+{word:"Old",meaning:"Growing old, still joyful",theme:"Old Age · Hope",memory:"So be it when I shall grow old,\nOr let me die!",img:U("photo-1447005497901-b3e9ee359928")},
+{word:"Child",meaning:"The beginning of the man",theme:"Childhood",memory:"The Child is father of the Man;",img:U("photo-1503454537195-1dcabb73ffb9")},
+{word:"Father",meaning:"The child shapes the grown man",theme:"Childhood · Identity",memory:"The Child is father of the Man;",img:U("photo-1476703993599-0035a21b17a9")},
+{word:"Days",meaning:"All the days of his life",theme:"Life · Wish",memory:"And I could wish my days to be",img:U("photo-1501139083538-0139583c060f")},
+{word:"Bound",meaning:"Tied together, each to each",theme:"Unity · Continuity",memory:"Bound each to each by natural piety.",img:U("photo-1511895426328-dc8714191300")},
+{word:"Piety",meaning:"Reverence for nature",theme:"Spirituality · Nature",memory:"Bound each to each by natural piety.",img:U("photo-1441974231531-c6227db76b6e")}
+]};
+const SLOTS=[[17,9],[50,7],[83,9],[17,24],[50,22],[83,24],[17,39],[50,37],[83,39],[17,54],[50,52],[83,54],[50,67]];
+const $=id=>document.getElementById(id),synth=window.speechSynthesis;
+let current=0,visited=new Set(),playing=false,paused=false,run=0,front=true,selected=null;
+for(const t in POEMS)$('poem').add(new Option(t,t));
+const data=()=>POEMS[$('poem').value];
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function showFullPoem(){
+  $('poemTitle').textContent=$('poem').value;
+  $('poemText').textContent=FULL_POEMS[$('poem').value];
+  $('summary').style.display='none';
+}
+$('fullPoem').onclick=()=>{
+  const s=$('summary');
+  s.innerHTML=SUMMARY[$('poem').value];
+  s.style.display=s.style.display==='block'?'none':'block';
+};
+function say(text){return new Promise(res=>{
+  const rate=+$('rate').value,est=text.split(' ').length*420/rate;
+  if(!synth){setTimeout(res,est);return}
+  synth.cancel();
+  const u=new SpeechSynthesisUtterance(text);u.rate=rate;u.lang='en-GB';
+  const v=synth.getVoices().find(v=>v.name===$('voice').value);
+  if(v){u.voice=v;u.lang=v.lang}
+  const t=setTimeout(res,est*2+1500);
+  u.onend=u.onerror=()=>{clearTimeout(t);res()};
+  synth.speak(u);
+})}
+function setBg(item){
+  const s=front?$('bg2'):$('bg'),h=front?$('bg'):$('bg2');
+  const done=()=>{s.style.opacity=1;h.style.opacity=0;front=!front};
+  s.onload=done;s.onerror=done;s.src=item.img;
+  if(s.complete&&s.naturalWidth)done();
+}
+function scatter(){
+  $('words').innerHTML='';$('dots').innerHTML='';
+  const slots=[...SLOTS].sort(()=>Math.random()-.5);
+  data().forEach((item,i)=>{
+    const b=document.createElement('button');
+    b.className='word';b.textContent=item.word;
+    b.style.left=slots[i][0]+'%';b.style.top=slots[i][1]+'%';
+    b.style.animationDelay=(i*.25)+'s';
+    b.onclick=()=>openWord(i);$('words').appendChild(b);
+    const d=document.createElement('button');
+    d.className='dot';d.setAttribute('aria-label',item.word);
+    d.onclick=()=>openWord(i);$('dots').appendChild(d);
+    const pre=new Image();pre.src=item.img;
+  });mark();
+}
+function mark(){
+  document.querySelectorAll('.word').forEach((w,i)=>{
+    w.classList.toggle('active',i===current);
+    w.classList.toggle('visited',visited.has(i)&&i!==current);
   });
-  stage.querySelectorAll('.w').forEach(w=>{
-    const x=Math.random()*Math.max(0,stage.clientWidth-w.offsetWidth-10)+5;
-    const y=Math.random()*(stage.clientHeight-40)+5;
-    w.style.transition='none';
-    w.style.transform=`translate(${x-w.offsetLeft}px,${y-w.offsetTop}px) rotate(${Math.random()*70-35}deg)`;
-    w.offsetWidth;
-    w.style.transition='';
+  document.querySelectorAll('.dot').forEach((d,i)=>{
+    d.classList.toggle('active',i===current);
+    d.classList.toggle('visited',visited.has(i)&&i!==current);
   });
+}
+function showScene(i){
+  current=(i+data().length)%data().length;visited.add(current);
+  const item=data()[current];setBg(item);
+  $('line').style.opacity=0;
+  setTimeout(()=>{$('line').textContent=item.memory;$('line').style.opacity=1},350);
+  $('caption').innerHTML='<b>'+item.word+'</b> · '+item.meaning+' · '+item.theme;
+  mark();return item;
+}
+async function story(){
+  const me=++run;
+  while(me===run){
+    if(!playing||paused){await wait(400);continue}
+    const item=showScene(current);await say(item.memory);
+    if(me!==run)break;await wait(1300);
+    if(playing&&!paused){current=(current+1)%data().length;if(current===0)scatter()}
+  }
+}
+function openWord(i){
+  paused=true;const item=showScene(i);selected=item;
+  const img=$('cImg');img.src=item.img;img.alt=item.word;
+  $('cWord').textContent=item.word;$('meaning').textContent=item.meaning;
+  $('memory').textContent=item.memory;$('theme').textContent=item.theme;
+  $('card').style.display='block';
+  if(navigator.vibrate)navigator.vibrate(50);
+  say(item.word+'. '+item.meaning+'. '+item.memory);
 }
 function reset(){
-  run++;if(synth)synth.cancel();
-  stanzas=poems[$('poem').value].split('\n\n');
-  show(0);$('play').textContent='▶ Play';
-}
-const wait=ms=>new Promise(r=>setTimeout(r,ms));
-function say(text){
-  return new Promise(res=>{
-    const rate=+$('rate').value, est=text.split(' ').length*420/rate;
-    if(!synth){setTimeout(res,est);return}
-    const u=new SpeechSynthesisUtterance(text);
-    u.rate=rate;u.lang='en-GB';
-    const v=synth.getVoices().find(v=>v.name===$('voice').value);
-    if(v){u.voice=v;u.lang=v.lang}
-    const t=setTimeout(res,est*2+1500);
-    u.onend=u.onerror=()=>{clearTimeout(t);res()};
-    synth.speak(u);
-  });
-}
-async function play(){
-  reset();const me=run;$('play').textContent='♪ Playing…';
-  for(let i=0;i<stanzas.length;i++){
-    if(i)show(i);
-    await wait(900);if(me!==run)return;
-    for(const line of stage.querySelectorAll('.ln')){
-      line.classList.add('on');
-      for(const [n,w] of [...line.querySelectorAll('.w')].entries()){
-        w.style.transitionDelay=n*.12+'s';w.style.transform='none';
-      }
-      await say(line.textContent.trim());if(me!==run)return;
-      line.classList.replace('on','done');
-    }
-    await wait(1400);if(me!==run)return;
-  }
-  $('play').textContent='▶ Play again';
+  run++;playing=false;paused=false;if(synth)synth.cancel();
+  current=0;visited=new Set();
+  $('card').style.display='none';$('line').textContent='';$('caption').textContent='';
+  $('play').textContent='▶ Play';showFullPoem();scatter();showScene(0);
 }
 function voices(){
   const sel=$('voice'),keep=sel.value;sel.length=0;
@@ -143,17 +282,31 @@ function voices(){
   sel.value=keep;if(sel.selectedIndex<0)sel.selectedIndex=0;
 }
 voices();if(synth)synth.onvoiceschanged=voices;
-$('play').onclick=play;$('stop').onclick=reset;$('poem').onchange=reset;
+$('play').onclick=()=>{
+  if(playing){playing=false;run++;if(synth)synth.cancel();$('play').textContent='▶ Play';return}
+  playing=true;paused=false;$('play').textContent='⏸ Pause';story();
+};
+$('readPoem').onclick=()=>say($('poem').value+'. '+FULL_POEMS[$('poem').value]);
+$('poem').onchange=reset;
+$('next').onclick=()=>openWord(current+1);
+$('prev').onclick=()=>openWord(current-1);
+$('close').onclick=()=>{$('card').style.display='none';paused=false;current=(current+1)%data().length};
+$('speakWord').onclick=()=>{if(selected)say(selected.word+'. '+selected.meaning+'. '+selected.memory)};
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight')openWord(current+1);
+  if(e.key==='ArrowLeft')openWord(current-1);
+});
+let startX=0;
+$('stage').addEventListener('touchstart',e=>startX=e.touches[0].clientX);
+$('stage').addEventListener('touchend',e=>{
+  const dx=e.changedTouches[0].clientX-startX;
+  if(dx<-60)openWord(current+1);if(dx>60)openWord(current-1);
+});
 $('file').onchange=e=>{
   const f=e.target.files[0];if(!f)return;
-  const r=new FileReader();
-  r.onload=()=>{const img=new Image();img.src=r.result;img.alt='Portrait of William Wordsworth';
-    $('pic').querySelector('img')?.remove();
-    [...$('pic').childNodes].forEach(n=>{if(n.nodeType===3)n.remove()});
-    $('pic').classList.add('has');$('pic').append(img)};
-  r.readAsDataURL(f);
+  const r=new FileReader();r.onload=()=>$('pic').querySelector('img').src=r.result;r.readAsDataURL(f);
 };
-reset();
+showFullPoem();scatter();showScene(0);
 </script>
 </body>
 </html>
