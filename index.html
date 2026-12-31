@@ -16,6 +16,9 @@ h1{margin:8px 0 2px;font-size:1.7rem}
 #pic img{width:100%;height:100%;object-fit:cover}
 select,button{font:inherit;font-size:.95rem;padding:8px 12px;margin:4px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 button.main{border-color:var(--accent);color:var(--accent);font-weight:bold}
+#score{font-weight:bold;color:var(--accent);min-height:24px}
+#bar{height:8px;background:var(--line);border-radius:8px;overflow:hidden;margin:6px 0}
+#fill{height:100%;width:0;background:var(--accent);transition:width .5s}
 #stage{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:14px;min-height:480px;margin-top:12px;box-shadow:0 12px 34px #0002;background:#2c4a3a}
 #bg,#bg2{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity 1.2s}
 #bg2{opacity:0}
@@ -28,16 +31,20 @@ button.main{border-color:var(--accent);color:var(--accent);font-weight:bold}
 #line{position:absolute;z-index:3;left:14px;right:14px;bottom:16px;text-align:center;color:#fff;font-style:italic;font-size:clamp(1rem,4vw,1.3rem);line-height:1.6;text-shadow:0 2px 16px #000;pointer-events:none;transition:opacity .8s;white-space:pre-line}
 #caption{margin-top:10px;font-style:italic;color:var(--muted);min-height:24px}
 #caption b{color:var(--accent);font-style:normal}
-#card{display:none;margin-top:12px;background:var(--card);border:2px solid var(--accent);border-radius:14px;padding:16px;text-align:left}
+#card,#quiz{display:none;margin-top:12px;background:var(--card);border:2px solid var(--accent);border-radius:14px;padding:16px;text-align:left}
 #card img{width:100%;height:230px;object-fit:cover;border-radius:12px;background:#2c4a3a}
-#card h2{margin:10px 0 2px;color:var(--accent)}
+#card h2,#quiz h2{margin:10px 0 2px;color:var(--accent)}
 #meaning{font-style:italic;color:var(--muted)}
 #memory{line-height:1.7;white-space:pre-line;margin:10px 0}
 .label{font-weight:bold;color:var(--accent)}
-#close{float:right}
+#close,#quizClose{float:right}
 .dot{width:13px;height:13px;padding:0;border-radius:50%}
 .dot.active{background:var(--accent)}
 .dot.visited{opacity:.45}
+.option{display:block;width:100%;text-align:left;margin:8px 0}
+.option.right{background:#2e7d32;color:#fff}
+.option.wrong{background:#b71c1c;color:#fff}
+#quizMsg{font-weight:bold;min-height:24px}
 #fullPoem{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 16px;cursor:pointer;user-select:none;-webkit-user-select:none}
 #fullPoem h2{margin:0 0 4px;color:var(--accent)}
 #fullPoem .by{color:var(--muted);font-style:italic;margin-bottom:14px}
@@ -63,6 +70,10 @@ button.main{border-color:var(--accent);color:var(--accent);font-weight:bold}
 </div>
 <button class="main" id="play">▶ Play</button>
 <button id="readPoem">🔊 Read Full Poem</button>
+<button id="shuffle">🔀 Shuffle Words</button>
+<button id="quizBtn">🎮 Quiz</button>
+<div id="score"></div>
+<div id="bar"><div id="fill"></div></div>
 
 <div id="stage">
 <img id="bg" alt=""><img id="bg2" alt="">
@@ -75,6 +86,15 @@ button.main{border-color:var(--accent);color:var(--accent);font-weight:bold}
 <button id="next" aria-label="Next">→</button>
 </div>
 
+<section id="quiz">
+<button id="quizClose" aria-label="Close">✕</button>
+<h2>🎮 Quiz</h2>
+<p id="quizQ"></p>
+<div id="quizOptions"></div>
+<p id="quizMsg"></p>
+<button id="quizNext">Next Question →</button>
+</section>
+
 <section id="card" aria-live="polite">
 <button id="close" aria-label="Close">✕</button>
 <img id="cImg" alt="">
@@ -83,6 +103,7 @@ button.main{border-color:var(--accent);color:var(--accent);font-weight:bold}
 <div id="memory"></div>
 <p><span class="label">Theme:</span> <span id="theme"></span></p>
 <button id="speakWord">🔊</button>
+<button id="like">❤️ Like</button>
 </section>
 
 <section id="fullPoem">
@@ -139,19 +160,19 @@ const SUMMARY={
 `<h3>Summary</h3>
 The poet was wandering alone like a cloud when he suddenly saw a huge crowd of golden daffodils beside a lake, under the trees, dancing in the breeze. There were ten thousand of them, stretching like stars in the Milky Way. The waves of the lake also danced, but the daffodils danced even more happily. The poet kept gazing, not knowing what wealth this scene had given him. Later, when he lies alone on his couch in a vacant or pensive mood, the daffodils flash upon his inward eye, which is the bliss of solitude, and his heart fills with pleasure and dances with the daffodils.
 <h3>Analysis</h3>
-<b>Theme:</b> Nature, joy, memory and solitude. Nature gives a happiness that stays in memory forever.<br>
-<b>Imagery:</b> Golden daffodils, stars, milky way, sparkling waves. The flowers are shown dancing like human beings, this is personification.<br>
+<b>Theme:</b> Nature, joy, memory and solitude.<br>
+<b>Imagery:</b> Golden daffodils, stars, milky way, sparkling waves. Personification: flowers dancing like human beings.<br>
 <b>Simile:</b> "lonely as a cloud", "continuous as the stars".<br>
 <b>Wealth:</b> Not money. The real wealth is the memory of nature.<br>
-<b>Inward Eye:</b> Imagination. In solitude, memory brings the scene back and fills the heart with pleasure.`,
+<b>Inward Eye:</b> Imagination in solitude.`,
 "My Heart Leaps Up":
 `<h3>Summary</h3>
-The poet's heart leaps up with joy when he sees a rainbow in the sky. It was the same when his life began as a child, it is the same now when he is a man, and he wishes it to remain the same when he grows old, otherwise he would rather die. The Child is father of the Man, and he wishes all his days to be bound each to each by natural piety.
+The poet's heart leaps up with joy when he sees a rainbow in the sky. It was the same when his life began, it is the same now, and he wishes it to remain the same when he grows old. The Child is father of the Man, and he wishes all his days to be bound each to each by natural piety.
 <h3>Analysis</h3>
-<b>Theme:</b> Childhood, nature and continuity of joy through life.<br>
-<b>Rainbow:</b> Symbol of hope, wonder and childhood innocence.<br>
-<b>The Child is father of the Man:</b> A paradox. The child we were shapes the man we become.<br>
-<b>Natural Piety:</b> Reverence and love for nature, binding childhood, manhood and old age together.`
+<b>Theme:</b> Childhood, nature and continuity of joy.<br>
+<b>Rainbow:</b> Symbol of hope and childhood innocence.<br>
+<b>The Child is father of the Man:</b> A paradox. The child shapes the man.<br>
+<b>Natural Piety:</b> Reverence for nature.`
 };
 const POEMS={
 "I Wandered Lonely as a Cloud":[
@@ -185,9 +206,15 @@ const POEMS={
 const SLOTS=[[17,9],[50,7],[83,9],[17,24],[50,22],[83,24],[17,39],[50,37],[83,39],[17,54],[50,52],[83,54],[50,67]];
 const $=id=>document.getElementById(id),synth=window.speechSynthesis;
 let current=0,visited=new Set(),playing=false,paused=false,run=0,front=true,selected=null,showingSummary=false;
+let score=0,likes=new Set(),quizAnswer=null;
 for(const t in POEMS)$('poem').add(new Option(t,t));
 const data=()=>POEMS[$('poem').value];
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function updateScore(){
+  $('score').textContent='⭐ Score: '+score+'   ❤️ Likes: '+likes.size+
+    '   Words explored: '+visited.size+'/'+data().length;
+  $('fill').style.width=(visited.size/data().length*100)+'%';
+}
 function showFullPoem(){
   showingSummary=false;
   $('poemTitle').textContent=$('poem').value;
@@ -242,7 +269,7 @@ function mark(){
   document.querySelectorAll('.dot').forEach((d,i)=>{
     d.classList.toggle('active',i===current);
     d.classList.toggle('visited',visited.has(i)&&i!==current);
-  });
+  });updateScore();
 }
 function showScene(i){
   current=(i+data().length)%data().length;visited.add(current);
@@ -254,26 +281,60 @@ function showScene(i){
 }
 async function story(){
   const me=++run;
-  while(me===run){
-    if(!playing||paused){await wait(400);continue}
-    const item=showScene(current);await say(item.memory);
-    if(me!==run)break;await wait(1300);
-    if(playing&&!paused){current=(current+1)%data().length;if(current===0)scatter()}
+  const lines=FULL_POEMS[$('poem').value].split('\n');
+  for(const raw of lines){
+    if(me!==run||!playing)return;
+    const line=raw.trim();
+    if(!line){await wait(900);continue}
+    const i=data().findIndex(item=>line.toLowerCase().includes(item.word.toLowerCase()));
+    if(i>=0)showScene(i);
+    $('line').textContent=line;
+    await say(line);
+    if(me!==run||!playing)return;
+    await wait(450);
   }
+  playing=false;$('play').textContent='▶ Play';
 }
 function openWord(i){
   paused=true;const item=showScene(i);selected=item;
   const img=$('cImg');img.src=item.img;img.alt=item.word;
   $('cWord').textContent=item.word;$('meaning').textContent=item.meaning;
   $('memory').textContent=item.memory;$('theme').textContent=item.theme;
+  $('like').textContent=likes.has(item.word)?'💖 Liked':'❤️ Like';
   $('card').style.display='block';
   if(navigator.vibrate)navigator.vibrate(50);
   say(item.word+'. '+item.meaning+'. '+item.memory);
 }
+function newQuiz(){
+  const items=[...data()].sort(()=>Math.random()-.5);
+  quizAnswer=items[0];
+  const options=items.slice(0,3).sort(()=>Math.random()-.5);
+  $('quizQ').innerHTML='Which word means: <b>"'+quizAnswer.meaning+'"</b>?';
+  $('quizMsg').textContent='';$('quizOptions').innerHTML='';
+  options.forEach(item=>{
+    const b=document.createElement('button');
+    b.className='option';b.textContent=item.word;
+    b.onclick=()=>{
+      if(item.word===quizAnswer.word){
+        b.classList.add('right');score+=10;
+        $('quizMsg').textContent='✅ Correct! +10 ⭐';
+        if(navigator.vibrate)navigator.vibrate(80);
+        say('Correct! '+item.word);
+      }else{
+        b.classList.add('wrong');
+        $('quizMsg').textContent='❌ Try again';
+        if(navigator.vibrate)navigator.vibrate([60,40,60]);
+      }
+      updateScore();
+    };
+    $('quizOptions').appendChild(b);
+  });
+}
 function reset(){
   run++;playing=false;paused=false;if(synth)synth.cancel();
   current=0;visited=new Set();
-  $('card').style.display='none';$('line').textContent='';$('caption').textContent='';
+  $('card').style.display='none';$('quiz').style.display='none';
+  $('line').textContent='';$('caption').textContent='';
   $('play').textContent='▶ Play';showFullPoem();scatter();showScene(0);
 }
 function voices(){
@@ -288,10 +349,20 @@ $('play').onclick=()=>{
   playing=true;paused=false;$('play').textContent='⏸ Pause';story();
 };
 $('readPoem').onclick=()=>say($('poem').value+'. '+FULL_POEMS[$('poem').value]);
+$('shuffle').onclick=()=>{scatter();showScene(current)};
+$('quizBtn').onclick=()=>{$('quiz').style.display='block';newQuiz();$('quiz').scrollIntoView({behavior:'smooth'})};
+$('quizNext').onclick=newQuiz;
+$('quizClose').onclick=()=>$('quiz').style.display='none';
+$('like').onclick=()=>{
+  if(!selected)return;
+  likes.has(selected.word)?likes.delete(selected.word):likes.add(selected.word);
+  $('like').textContent=likes.has(selected.word)?'💖 Liked':'❤️ Like';
+  updateScore();
+};
 $('poem').onchange=reset;
 $('next').onclick=()=>openWord(current+1);
 $('prev').onclick=()=>openWord(current-1);
-$('close').onclick=()=>{$('card').style.display='none';paused=false;current=(current+1)%data().length};
+$('close').onclick=()=>{$('card').style.display='none';paused=false};
 $('speakWord').onclick=()=>{if(selected)say(selected.word+'. '+selected.meaning+'. '+selected.memory)};
 document.addEventListener('keydown',e=>{
   if(e.key==='ArrowRight')openWord(current+1);
@@ -307,7 +378,7 @@ $('file').onchange=e=>{
   const f=e.target.files[0];if(!f)return;
   const r=new FileReader();r.onload=()=>$('pic').querySelector('img').src=r.result;r.readAsDataURL(f);
 };
-showFullPoem();scatter();showScene(0);
+showFullPoem();scatter();showScene(0);updateScore();
 </script>
 </body>
 </html>
